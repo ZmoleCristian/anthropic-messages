@@ -10,6 +10,7 @@ mod ids;
 mod open;
 mod request;
 mod response;
+mod stream;
 
 pub use content::{
     Block, CacheControl, CacheTtl, Content, ContentBlock, ImageBlock, ImageSource, MediaType,
@@ -31,3 +32,4 @@ pub use response::{
 };
 pub use url::Url;
 
+pub use stream::{BlockDelta, Delta, DeltaUsage, Event, MessageDeltaBody, StreamEvent, events};
