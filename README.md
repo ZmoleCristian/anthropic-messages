@@ -117,6 +117,18 @@ against recorded JSON and SSE fixtures in `tests/fixtures/`, with no network.
 cargo test && lawkeeper
 ```
 
+## Contributing
+
+The code is judged by [lawkeeper](https://github.com/ZmoleCristian/lawkeeper),
+also on crates.io:
+
+```sh
+cargo install lawkeeper
+```
+
+A pull request must pass `lawkeeper` with this repository's `law.toml`, and
+`cargo test`.
+
 ## License
 
 0BSD. Written from the public Messages API wire format.
