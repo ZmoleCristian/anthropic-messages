@@ -4,6 +4,8 @@
 #![deny(unused_variables)]
 #![deny(unused_assignments)]
 
+mod client;
+mod config;
 mod content;
 mod error;
 mod ids;
@@ -12,6 +14,8 @@ mod request;
 mod response;
 mod stream;
 
+pub use client::Client;
+pub use config::{ANTHROPIC_BASE_URL, ANTHROPIC_VERSION, Auth, Config};
 pub use content::{
     Block, CacheControl, CacheTtl, Content, ContentBlock, ImageBlock, ImageSource, MediaType,
     RedactedThinkingBlock, Role, TextBlock, ThinkingBlock, ToolResultBlock, ToolUseBlock,
