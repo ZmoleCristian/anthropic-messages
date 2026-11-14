@@ -12,6 +12,7 @@ mod ids;
 mod open;
 mod request;
 mod response;
+mod retry_after;
 mod stream;
 
 pub use client::Client;
@@ -34,6 +35,7 @@ pub use response::{
     ApiError, ApiErrorBody, ApiErrorKind, CacheCreation, MessageResponse, RefusalCategory,
     ServerToolUsage, ServiceTier, StopDetails, StopReason, TokenCount, Usage,
 };
+pub use retry_after::RetryAfter;
 pub use url::Url;
 
 pub use stream::{BlockDelta, Delta, DeltaUsage, Event, MessageDeltaBody, StreamEvent, events};

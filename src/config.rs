@@ -10,6 +10,7 @@ pub const ANTHROPIC_VERSION: &str = "2023-06-01";
 pub(crate) const MESSAGES_PATH: &[&str] = &["v1", "messages"];
 pub(crate) const COUNT_TOKENS_PATH: &[&str] = &["v1", "messages", "count_tokens"];
 pub(crate) const API_KEY_HEADER: HeaderName = HeaderName::from_static("x-api-key");
+pub(crate) const RETRY_AFTER_MS: HeaderName = HeaderName::from_static("retry-after-ms");
 pub(crate) const VERSION_HEADER: HeaderName = HeaderName::from_static("anthropic-version");
 
 pub enum Auth {

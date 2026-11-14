@@ -8,6 +8,7 @@ use crate::config::{
     API_KEY_HEADER, Auth, COUNT_TOKENS_PATH, Config, MESSAGES_PATH, VERSION_HEADER,
 };
 use crate::error::MessagesError;
+use crate::retry_after::RetryAfter;
 use crate::ids::Secret;
 use crate::request::{CountTokens, CreateMessage};
 use crate::response::{ApiErrorBody, MessageResponse, TokenCount};
@@ -80,16 +81,19 @@ impl Client {
         if status.is_success() {
             return Ok(response);
         }
+        let retry_after = RetryAfter::read(response.headers());
         let body = response.text().await?;
         match serde_json::from_str::<ApiErrorBody>(&body) {
             Ok(parsed) => Err(MessagesError::Api {
                 status,
                 error: parsed.error,
+                retry_after,
             }),
             Err(parse) => Err(MessagesError::Status {
                 status,
                 body,
                 parse,
+                retry_after,
             }),
         }
     }
