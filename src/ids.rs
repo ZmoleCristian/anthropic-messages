@@ -44,4 +44,8 @@ pub struct Base64Data(pub String);
 #[serde(transparent)]
 pub struct ApiVersion(pub String);
 
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Beta(pub String);
+
 pub struct Secret(pub String);

@@ -1,6 +1,6 @@
 [package]
 name = "anthropic-messages"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 description = "Typed client for the Anthropic Messages API: request and response types, HTTP client, SSE event stream"
 license = "0BSD"

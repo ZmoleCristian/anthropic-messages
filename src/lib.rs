@@ -23,13 +23,14 @@ pub use content::{
 };
 pub use error::MessagesError;
 pub use ids::{
-    ApiVersion, Base64Data, FileId, MessageId, ModelId, RedactedData, RequestId, Secret, Signature,
-    ToolName, ToolUseId, UserId,
+    ApiVersion, Base64Data, Beta, FileId, MessageId, ModelId, RedactedData, RequestId, Secret,
+    Signature, ToolName, ToolUseId, UserId,
 };
 pub use open::{Kinds, Open};
 pub use request::{
-    CountTokens, CreateMessage, CustomTool, Effort, Message, Metadata, OutputConfig, OutputFormat,
-    ServerTool, ServerToolKind, Thinking, ThinkingDisplay, Tool, ToolChoice,
+    BlockBinding, CountTokens, CreateMessage, CustomTool, Effort, Message, Metadata, OutputConfig,
+    OutputFormat, PrefixMismatch, ServerTool, ServerToolKind, Thinking, ThinkingDisplay, Tool,
+    ToolChoice,
 };
 pub use response::{
     ApiError, ApiErrorBody, ApiErrorKind, CacheCreation, MessageResponse, RefusalCategory,

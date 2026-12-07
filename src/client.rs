@@ -5,13 +5,14 @@ use serde::Serialize;
 use url::Url;
 
 use crate::config::{
-    API_KEY_HEADER, Auth, COUNT_TOKENS_PATH, Config, MESSAGES_PATH, VERSION_HEADER,
+    API_KEY_HEADER, Auth, BETA_HEADER, BETA_SEPARATOR, COUNT_TOKENS_PATH, Config, MESSAGES_PATH,
+    VERSION_HEADER,
 };
 use crate::error::MessagesError;
-use crate::retry_after::RetryAfter;
-use crate::ids::Secret;
+use crate::ids::{Beta, Secret};
 use crate::request::{CountTokens, CreateMessage};
 use crate::response::{ApiErrorBody, MessageResponse, TokenCount};
+use crate::retry_after::RetryAfter;
 use crate::stream::{StreamEvent, events};
 
 pub struct Client {
@@ -48,12 +49,16 @@ impl Client {
     }
 
     pub async fn create(&self, request: &CreateMessage) -> Result<MessageResponse, MessagesError> {
-        let response = self.send(&self.messages_url, request).await?;
+        let response = self
+            .send(&self.messages_url, request, &request.betas)
+            .await?;
         Ok(serde_json::from_slice(&response.bytes().await?)?)
     }
 
     pub async fn count_tokens(&self, request: &CountTokens) -> Result<TokenCount, MessagesError> {
-        let response = self.send(&self.count_tokens_url, request).await?;
+        let response = self
+            .send(&self.count_tokens_url, request, &request.betas)
+            .await?;
         Ok(serde_json::from_slice(&response.bytes().await?)?)
     }
 
@@ -65,15 +70,28 @@ impl Client {
             request,
             stream: true,
         };
-        let response = self.send(&self.messages_url, &body).await?;
+        let response = self.send(&self.messages_url, &body, &request.betas).await?;
         Ok(events(response.bytes_stream()))
     }
 
-    async fn send<B: Serialize>(&self, url: &Url, body: &B) -> Result<Response, MessagesError> {
+    async fn send<B: Serialize>(
+        &self,
+        url: &Url,
+        body: &B,
+        betas: &[Beta],
+    ) -> Result<Response, MessagesError> {
+        let mut headers = self.headers.clone();
+        if !betas.is_empty() {
+            let joined: Vec<&str> = betas.iter().map(|beta| beta.0.as_str()).collect();
+            headers.insert(
+                BETA_HEADER,
+                HeaderValue::from_str(&joined.join(BETA_SEPARATOR))?,
+            );
+        }
         let response = self
             .http
             .post(url.clone())
-            .headers(self.headers.clone())
+            .headers(headers)
             .json(body)
             .send()
             .await?;

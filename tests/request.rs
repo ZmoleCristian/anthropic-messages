@@ -1,7 +1,7 @@
 use anthropic_messages::{
-    Block, CacheControl, CacheTtl, Content, CountTokens, CreateMessage, Effort, ImageSource,
-    MediaType, Message, MessagesError, ModelId, Open, OutputConfig, Role, ServerToolKind,
-    TextBlock, Thinking, ThinkingDisplay, Tool, ToolName,
+    Block, BlockBinding, CacheControl, CacheTtl, Content, CountTokens, CreateMessage, Effort,
+    ImageSource, MediaType, Message, MessagesError, ModelId, Open, OutputConfig, PrefixMismatch,
+    Role, ServerToolKind, TextBlock, Thinking, ThinkingDisplay, Tool, ToolName,
 };
 use serde_json::{Value, json};
 
@@ -56,6 +56,9 @@ fn built_request_matches_wire_shape() -> Result<(), MessagesError> {
     }))]));
     request.thinking = Some(Thinking::Adaptive {
         display: Some(ThinkingDisplay::Updates),
+        block_binding: Some(BlockBinding {
+            prefix_mismatch_behavior: PrefixMismatch::DropBlock,
+        }),
     });
     request.output_config = Some(OutputConfig {
         effort: Some(Effort::Max),
@@ -66,7 +69,7 @@ fn built_request_matches_wire_shape() -> Result<(), MessagesError> {
         "max_tokens": 1024,
         "messages": [{"role": "user", "content": "hi"}],
         "system": [{"type": "text", "text": "sys", "cache_control": {"type": "ephemeral", "ttl": "5m"}}],
-        "thinking": {"type": "adaptive", "display": "updates"},
+        "thinking": {"type": "adaptive", "display": "updates", "block_binding": {"prefix_mismatch_behavior": "drop_block"}},
         "output_config": {"effort": "max"}
     });
     assert_eq!(serde_json::to_value(&request)?, expected);

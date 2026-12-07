@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::content::{CacheControl, Content, Role};
-use crate::ids::{ModelId, ToolName, UserId};
+use crate::ids::{Beta, ModelId, ToolName, UserId};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Message {
@@ -39,6 +39,8 @@ pub struct CreateMessage {
     pub top_k: Option<u32>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
+    #[serde(skip)]
+    pub betas: Vec<Beta>,
 }
 
 impl CreateMessage {
@@ -59,6 +61,7 @@ impl CreateMessage {
             top_p: None,
             top_k: None,
             extra: Map::new(),
+            betas: Vec::new(),
         }
     }
 }
@@ -77,6 +80,8 @@ pub struct CountTokens {
     pub thinking: Option<Thinking>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
+    #[serde(skip)]
+    pub betas: Vec<Beta>,
 }
 
 impl From<&CreateMessage> for CountTokens {
@@ -89,6 +94,7 @@ impl From<&CreateMessage> for CountTokens {
             tool_choice: request.tool_choice.clone(),
             thinking: request.thinking.clone(),
             extra: Map::new(),
+            betas: request.betas.clone(),
         }
     }
 }
@@ -179,6 +185,8 @@ pub enum Thinking {
     Adaptive {
         #[serde(skip_serializing_if = "Option::is_none")]
         display: Option<ThinkingDisplay>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        block_binding: Option<BlockBinding>,
     },
     Enabled {
         budget_tokens: u32,
@@ -187,6 +195,18 @@ pub enum Thinking {
     },
     Disabled,
     BetweenTools,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BlockBinding {
+    pub prefix_mismatch_behavior: PrefixMismatch,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PrefixMismatch {
+    Error,
+    DropBlock,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
